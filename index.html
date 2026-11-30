@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   
-  <!-- iPhone Native App Mode -->
+  <!-- iPhone Native App Mode & Custom App Icon -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Daily Budget" />
-  <meta name="theme-color" content="#7c3aed" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="icon" type="image/png" href="logo.png" />
 
   <title>Daily Budget Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +22,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      background: #f8fafc;
+      background: #f1f5f9;
       margin: 0;
       padding: 0;
       min-height: 100dvh;
@@ -29,7 +31,7 @@
     .phone-frame {
       width: 100%;
       height: 100dvh;
-      background: #f8fafc;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -40,7 +42,7 @@
     .scroll-area {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 16px calc(95px + env(safe-area-inset-bottom)) 16px;
+      padding: 14px 16px calc(95px + env(safe-area-inset-bottom)) 16px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -49,7 +51,7 @@
 
     @media (min-width: 640px) {
       body {
-        background: linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #0f172a 100%);
+        background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #0f172a 100%);
         display: flex;
         justify-content: center;
         align-items: center;
@@ -57,11 +59,11 @@
       }
       .phone-frame {
         max-width: 415px;
-        height: 840px;
+        height: 850px;
         max-height: 94vh;
         border-radius: 42px;
         border: 8px solid #1e293b;
-        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.15);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.15);
         padding-top: 0;
       }
       .notch {
@@ -80,19 +82,23 @@
     }
 
     .hero-card {
-      background: linear-gradient(135deg, #6366f1 0%, #ec4899 55%, #f59e0b 100%);
-      box-shadow: 0 14px 28px -6px rgba(236, 72, 153, 0.45);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #059669 100%);
+      box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.45);
+    }
+    .target-card {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #db2777 100%);
+      box-shadow: 0 12px 24px -6px rgba(234, 88, 12, 0.4);
     }
     .glass-pill {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(5px);
       z-index: 50;
       display: none;
       align-items: flex-end;
@@ -107,9 +113,17 @@
       padding: 22px 22px calc(24px + env(safe-area-inset-bottom)) 22px;
       animation: slideUp 0.25s ease;
     }
+    .alarm-ring {
+      animation: shake 0.4s infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .nav-btn.active { color: #7c3aed; transform: translateY(-2px); }
+    .nav-btn.active { color: #2563eb; transform: translateY(-2px); }
   </style>
 </head>
 <body>
@@ -117,46 +131,93 @@
   <div class="phone-frame">
     <div class="notch"></div>
 
-    <!-- App Header -->
-    <header class="px-5 pt-3 pb-3 flex items-center justify-between bg-slate-50 border-b border-slate-100">
-      <div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-600" id="headerDate">TODAY</p>
-        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Daily Budget Pro</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="syncBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Saved</span>
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 flex items-center justify-center text-white font-extrabold text-xs shadow-md">
-          DB
+    <!-- FIRST-TIME LOGIN / PROFILE SETUP SCREEN -->
+    <div id="loginScreen" class="absolute inset-0 z-50 bg-gradient-to-br from-slate-950 via-blue-950 to-emerald-950 text-white p-6 flex flex-col justify-center items-center text-center hidden">
+      <img src="logo.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2489/2489756.png'" alt="Daily Budget Logo" class="w-28 h-28 rounded-3xl shadow-2xl border-2 border-amber-400/50 mb-4 object-cover" />
+      <h1 class="text-2xl font-extrabold tracking-tight">Daily Budget <span class="text-amber-400">Pro</span></h1>
+      <p class="text-xs text-slate-300 mt-1 max-w-xs">Set up your profile to track daily income, expenses & earning targets.</p>
+
+      <form onsubmit="completeLogin(event)" class="w-full mt-6 space-y-4 text-left bg-white/10 backdrop-blur-md p-5 rounded-3xl border border-white/15">
+        <div class="flex flex-col items-center">
+          <label class="cursor-pointer group relative">
+            <img id="loginAvatarPreview" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-20 h-20 rounded-full object-cover border-4 border-amber-400 shadow-lg" />
+            <span class="absolute bottom-0 right-0 bg-emerald-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">Photo</span>
+            <input type="file" accept="image/*" onchange="handleAvatarUpload(event, 'loginAvatarPreview')" class="hidden" />
+          </label>
+          <span class="text-[11px] text-slate-300 mt-1.5">Tap to upload your photo</span>
         </div>
+
+        <div>
+          <label class="text-xs font-bold text-amber-300">Your Name</label>
+          <input type="text" id="loginNameInput" required placeholder="Enter your name (e.g., Naaji)" class="w-full mt-1 px-4 py-3 rounded-2xl bg-white text-slate-900 text-sm font-bold outline-none" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-sm shadow-lg active:scale-95 transition">
+          Start Using App →
+        </button>
+      </form>
+    </div>
+
+    <!-- ACTIVE ALARM POPUP BANNER -->
+    <div id="alarmPopup" class="absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-md p-6 flex flex-col justify-center items-center text-center hidden">
+      <div class="bg-gradient-to-br from-rose-600 via-orange-600 to-amber-500 p-6 rounded-3xl text-white shadow-2xl border-2 border-white/30 w-full max-w-sm">
+        <div class="w-16 h-16 mx-auto rounded-full bg-white/20 flex items-center justify-center text-3xl alarm-ring mb-3">
+          ⏰
+        </div>
+        <h2 class="text-xl font-extrabold">Daily Target Reminder!</h2>
+        <p id="alarmMessageText" class="text-sm font-semibold text-white/95 mt-2 leading-relaxed"></p>
+        <button onclick="stopAlarm()" class="w-full mt-5 py-3.5 rounded-2xl bg-white text-rose-600 font-extrabold text-sm shadow-lg active:scale-95 transition">
+          Stop Alarm & Add Earning
+        </button>
+      </div>
+    </div>
+
+    <!-- APP HEADER WITH LOGO & USER PROFILE -->
+    <header class="px-4 pt-3 pb-3 flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+      <div class="flex items-center gap-2.5">
+        <img src="logo.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2489/2489756.png'" alt="Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200" />
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600" id="headerDate">TODAY</p>
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight">Daily Budget</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="syncBadge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">Saved</span>
+        <button onclick="openProfileModal()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 pl-1 pr-2.5 py-1 rounded-full transition">
+          <img id="headerAvatar" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-7 h-7 rounded-full object-cover border border-amber-400" />
+          <span id="headerUserName" class="text-xs font-extrabold text-slate-800 max-w-[70px] truncate">User</span>
+        </button>
       </div>
     </header>
 
-    <!-- Main Scrollable Screen -->
+    <!-- MAIN SCROLLABLE SCREEN -->
     <main class="scroll-area" id="mainScroll">
 
       <!-- TAB 1: HOME -->
       <section id="tab-home" class="space-y-4">
+        <!-- Hero Balance Card -->
         <div class="hero-card rounded-3xl p-5 text-white relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/15"></div>
-          <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-amber-300/20"></div>
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-emerald-400/20"></div>
+          <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-amber-400/20"></div>
 
           <div class="relative z-10">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider text-white/90">Net Available Balance</span>
-              <span class="glass-pill text-[11px] font-bold px-2.5 py-0.5 rounded-full">Live Wallet</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-200">Net Available Balance</span>
+              <span class="glass-pill text-[11px] font-bold px-2.5 py-0.5 rounded-full text-amber-300">Live Wallet</span>
             </div>
-            <h2 class="text-3xl font-extrabold mt-1 tracking-tight" id="netBalance">Rs. 0</h2>
+            <h2 class="text-3xl font-extrabold mt-1 tracking-tight text-white" id="netBalance">Rs. 0</h2>
 
             <div class="grid grid-cols-2 gap-3 mt-4">
               <div class="glass-pill rounded-2xl p-3">
-                <p class="text-[11px] font-semibold text-white/90 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> Today Earned
+                <p class="text-[11px] font-semibold text-emerald-200 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Today Earned
                 </p>
                 <p class="text-base font-extrabold mt-0.5" id="todayIncome">Rs. 0</p>
               </div>
               <div class="glass-pill rounded-2xl p-3">
-                <p class="text-[11px] font-semibold text-white/90 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-rose-300 inline-block"></span> Today Spent
+                <p class="text-[11px] font-semibold text-rose-200 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> Today Spent
                 </p>
                 <p class="text-base font-extrabold mt-0.5" id="todayExpense">Rs. 0</p>
               </div>
@@ -164,19 +225,48 @@
           </div>
         </div>
 
+        <!-- DAILY EARNING TARGET & ALARM REMINDER CARD -->
+        <div class="target-card rounded-3xl p-4 text-white relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-black/20 px-2.5 py-0.5 rounded-full">Daily Earning Goal</span>
+              <h3 class="text-base font-extrabold mt-1" id="targetDisplayTitle">No Target Set</h3>
+            </div>
+            <button onclick="openTargetModal()" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow active:scale-95 transition">
+              Set Target
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div id="targetProgressBox" class="mt-3 hidden">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span id="targetProgressText">Earned: Rs. 0 / Rs. 0</span>
+              <span id="targetPercentText">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+              <div id="targetProgressBar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-white/20 text-[11px] font-semibold">
+              <span id="targetStatusMsg">Keep going!</span>
+              <button onclick="triggerAlarmCheck(true)" class="underline font-extrabold text-amber-200">Test Alarm 🔔</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Quick Action Buttons -->
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openModal('income')" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 active:scale-95 transition flex items-center justify-center gap-2">
+          <button onclick="openModal('income')" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/30 active:scale-95 transition flex items-center justify-center gap-2">
             <span class="text-lg leading-none">+</span> Add Income
           </button>
-          <button onclick="openModal('expense')" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold text-sm shadow-lg shadow-rose-500/30 active:scale-95 transition flex items-center justify-center gap-2">
+          <button onclick="openModal('expense')" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-extrabold text-sm shadow-lg shadow-rose-500/30 active:scale-95 transition flex items-center justify-center gap-2">
             <span class="text-lg leading-none">-</span> Add Expense
           </button>
         </div>
 
+        <!-- Recent Entries Header -->
         <div class="flex items-center justify-between pt-1">
           <h3 class="text-sm font-extrabold text-slate-800">Recent Activity</h3>
-          <button onclick="switchTab('transactions')" class="text-xs font-bold text-violet-600 hover:underline">View All</button>
+          <button onclick="switchTab('transactions')" class="text-xs font-bold text-blue-600 hover:underline">View All</button>
         </div>
 
         <div id="recentList" class="space-y-2.5"></div>
@@ -188,13 +278,13 @@
           <h3 class="text-base font-extrabold text-slate-800">All Transactions</h3>
 
           <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl">
-            <button onclick="setTxFilter('all')" id="filter-all" class="py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition">All</button>
+            <button onclick="setTxFilter('all')" id="filter-all" class="py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">All</button>
             <button onclick="setTxFilter('income')" id="filter-income" class="py-1.5 rounded-xl text-xs font-bold text-slate-600 transition">Income</button>
             <button onclick="setTxFilter('expense')" id="filter-expense" class="py-1.5 rounded-xl text-xs font-bold text-slate-600 transition">Expense</button>
           </div>
 
           <div class="flex items-center gap-2">
-            <input type="date" id="txDateFilter" onchange="renderTransactions()" class="flex-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 outline-none focus:border-violet-500" />
+            <input type="date" id="txDateFilter" onchange="renderTransactions()" class="flex-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 outline-none focus:border-blue-500" />
             <button onclick="clearDateFilter()" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">Reset</button>
           </div>
         </div>
@@ -204,16 +294,16 @@
 
       <!-- TAB 3: BY PERSON -->
       <section id="tab-person" class="hidden space-y-4">
-        <div class="bg-gradient-to-br from-violet-600 to-indigo-700 p-5 rounded-3xl text-white shadow-lg">
+        <div class="bg-gradient-to-br from-blue-700 to-indigo-800 p-5 rounded-3xl text-white shadow-lg">
           <h3 class="text-base font-extrabold">Spending by Person / Shop</h3>
-          <p class="text-xs text-violet-100 mt-0.5">Search any friend or shop name to see exact spending</p>
+          <p class="text-xs text-blue-100 mt-0.5">Search any friend or shop name to see exact spending</p>
 
           <div class="mt-3 relative">
             <input type="text" id="personSearchInput" oninput="renderPersonView()" placeholder="Type name (e.g., Ashkar, Cafe)..." class="w-full rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 bg-white outline-none shadow-md" />
           </div>
 
           <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between">
-            <span class="text-xs font-semibold text-violet-100">Filtered Total Spent</span>
+            <span class="text-xs font-semibold text-blue-100">Filtered Total Spent</span>
             <span class="text-xl font-extrabold text-amber-300" id="personTotalAmount">Rs. 0</span>
           </div>
         </div>
@@ -250,13 +340,24 @@
         </div>
       </section>
 
-      <!-- TAB 5: CLOUD SYNC & BACKUP -->
+      <!-- TAB 5: EXCEL EXPORT & GOOGLE DRIVE SYNC -->
       <section id="tab-backup" class="hidden space-y-4">
-        <!-- Google Drive Sync Box -->
-        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 rounded-3xl text-white shadow-lg space-y-3">
+        <!-- Excel Export Box (Opens directly in iPhone Excel App) -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-5 rounded-3xl text-white shadow-lg space-y-3">
           <div>
-            <h3 class="text-base font-extrabold">Google Drive (Sheets) Sync</h3>
-            <p class="text-xs text-blue-100 mt-0.5">Paste your Google Apps Script Web App URL once to auto-save all entries to Google Drive.</p>
+            <h3 class="text-base font-extrabold flex items-center gap-2">📊 Save to iPhone Excel App</h3>
+            <p class="text-xs text-emerald-100 mt-0.5">Download all your Income & Expense records as an Excel (.csv) spreadsheet to open in Microsoft Excel or Apple Numbers.</p>
+          </div>
+          <button onclick="exportToExcelCSV()" class="w-full py-3.5 rounded-2xl bg-white text-emerald-800 font-extrabold text-sm shadow-md active:scale-95 transition">
+            Download Excel Sheet (.csv)
+          </button>
+        </div>
+
+        <!-- Google Drive Sync Box -->
+        <div class="bg-gradient-to-br from-slate-900 to-blue-900 p-5 rounded-3xl text-white shadow-lg space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">☁️ Google Drive (Sheets) Sync</h3>
+            <p class="text-xs text-blue-200 mt-0.5">Paste your Google Apps Script Web App URL to auto-save online.</p>
           </div>
           <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/..." class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 bg-white outline-none" />
           <div class="grid grid-cols-2 gap-2">
@@ -264,33 +365,27 @@
               Connect Drive
             </button>
             <button onclick="syncFromGoogleDrive()" class="py-2.5 rounded-xl bg-white/20 text-white font-bold text-xs active:scale-95 transition">
-              Refresh from Drive
+              Refresh Drive
             </button>
           </div>
         </div>
 
-        <!-- Local JSON Backup -->
+        <!-- JSON Backup & Restore -->
         <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Manual File Backup</h3>
-
-          <button onclick="exportData()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-xs shadow-md active:scale-95 transition">
+          <h3 class="text-sm font-extrabold text-slate-800">Full App Backup</h3>
+          <button onclick="exportData()" class="w-full py-3 rounded-2xl bg-blue-50 text-blue-700 font-bold text-xs hover:bg-blue-100 transition">
             Download JSON Backup
           </button>
-
-          <label class="block w-full py-3 rounded-2xl bg-sky-50 border-2 border-dashed border-sky-300 text-sky-700 font-bold text-xs text-center cursor-pointer hover:bg-sky-100 transition">
+          <label class="block w-full py-3 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 text-slate-700 font-bold text-xs text-center cursor-pointer hover:bg-slate-100 transition">
             Restore from Backup File
             <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
           </label>
-
-          <button onclick="resetAllData()" class="w-full py-2.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition">
-            Reset Local Data
-          </button>
         </div>
       </section>
 
     </main>
 
-    <!-- Bottom Navigation Bar -->
+    <!-- BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2.5 flex justify-around items-center z-20">
       <button onclick="switchTab('home')" id="nav-home" class="nav-btn active flex flex-col items-center text-slate-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -313,51 +408,103 @@
       </button>
 
       <button onclick="switchTab('backup')" id="nav-backup" class="nav-btn flex flex-col items-center text-slate-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-        <span class="text-[10px] font-bold mt-0.5">Drive Sync</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Excel / Sync</span>
       </button>
     </nav>
 
-    <!-- ADD ENTRY MODAL -->
-    <div id="entryModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <!-- MODAL 1: ADD TRANSACTION -->
+    <div id="entryModal" class="modal-overlay" onclick="closeModalOnBg(event, 'entryModal')">
       <div class="modal-sheet">
         <div class="flex items-center justify-between mb-4">
           <h3 id="modalTitle" class="text-lg font-extrabold text-slate-800">Add Transaction</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+          <button onclick="closeModal('entryModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
 
         <form onsubmit="saveEntry(event)" class="space-y-3.5">
           <input type="hidden" id="entryType" value="expense" />
-
           <div>
             <label class="text-xs font-bold text-slate-500">Amount (Rs.)</label>
-            <input type="number" id="entryAmount" required min="1" step="any" placeholder="0.00" class="w-full mt-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-slate-900 outline-none focus:border-violet-500" />
+            <input type="number" id="entryAmount" required min="1" step="any" placeholder="0.00" class="w-full mt-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-slate-900 outline-none focus:border-blue-500" />
           </div>
-
           <div>
             <label class="text-xs font-bold text-slate-500" id="personLabel">Paid To (Person or Shop Name)</label>
-            <input type="text" id="entryPerson" required placeholder="e.g., Ashkar, Tea Cafe, Fuel Station" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 outline-none focus:border-violet-500" />
+            <input type="text" id="entryPerson" required placeholder="e.g., Ashkar, Tea Cafe, Fuel Station" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 outline-none focus:border-blue-500" />
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="text-xs font-bold text-slate-500">Category</label>
-              <select id="entryCategory" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-violet-500">
-              </select>
+              <select id="entryCategory" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none"></select>
             </div>
             <div>
               <label class="text-xs font-bold text-slate-500">Date</label>
-              <input type="date" id="entryDate" required class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none focus:border-violet-500" />
+              <input type="date" id="entryDate" required class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none" />
             </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500">Note (Optional)</label>
+            <input type="text" id="entryNote" placeholder="Short description..." class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 outline-none" />
+          </div>
+          <button type="submit" id="saveBtn" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2">
+            Save Entry
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: SET DAILY EARNING TARGET & ALARM REMINDER -->
+    <div id="targetModal" class="modal-overlay" onclick="closeModalOnBg(event, 'targetModal')">
+      <div class="modal-sheet">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-800">Daily Earning Target & Alarm</h3>
+          <button onclick="closeModal('targetModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">If you haven't reached your daily earning goal by your reminder time, an alarm will ring to remind you.</p>
+
+        <form onsubmit="saveTargetSettings(event)" class="space-y-3.5">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Daily Earning Target (Rs.)</label>
+            <input type="number" id="targetAmountInput" min="0" placeholder="e.g., 5000 (Leave 0 to turn off)" class="w-full mt-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base font-extrabold text-slate-900 outline-none focus:border-amber-500" />
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">Note (Optional)</label>
-            <input type="text" id="entryNote" placeholder="Short description..." class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 outline-none focus:border-violet-500" />
+            <label class="text-xs font-bold text-slate-600">Daily Alarm Reminder Time</label>
+            <input type="time" id="targetTimeInput" value="20:00" class="w-full mt-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 outline-none focus:border-amber-500" />
           </div>
 
-          <button type="submit" id="saveBtn" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2">
-            Save Entry
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
+            Save Target & Enable Reminder
+          </button>
+
+          <button type="button" onclick="downloadCalendarReminder()" class="w-full py-2.5 rounded-2xl bg-blue-50 text-blue-700 font-bold text-xs hover:bg-blue-100 transition">
+            📅 Also Add Alarm to iPhone Calendar / Clock
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: EDIT PROFILE -->
+    <div id="profileModal" class="modal-overlay" onclick="closeModalOnBg(event, 'profileModal')">
+      <div class="modal-sheet">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-800">Edit Your Profile</h3>
+          <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <form onsubmit="updateProfile(event)" class="space-y-4">
+          <div class="flex flex-col items-center">
+            <label class="cursor-pointer relative">
+              <img id="editAvatarPreview" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-20 h-20 rounded-full object-cover border-4 border-blue-500 shadow" />
+              <span class="absolute bottom-0 right-0 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Change</span>
+              <input type="file" accept="image/*" onchange="handleAvatarUpload(event, 'editAvatarPreview')" class="hidden" />
+            </label>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500">Your Name</label>
+            <input type="text" id="editNameInput" required class="w-full mt-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 outline-none" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 text-white font-extrabold text-sm shadow-lg">
+            Update Profile
           </button>
         </form>
       </div>
@@ -365,13 +512,20 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'daily_budget_pro_v1';
+    const STORAGE_KEY = 'daily_budget_pro_v2';
+    const PROFILE_KEY = 'daily_budget_user_profile';
+    const TARGET_KEY = 'daily_budget_target_goal';
     const URL_STORAGE_KEY = 'daily_budget_script_url';
     const todayStr = new Date().toISOString().split('T')[0];
 
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let userProfile = JSON.parse(localStorage.getItem(PROFILE_KEY)) || null;
+    let targetGoal = JSON.parse(localStorage.getItem(TARGET_KEY)) || { amount: 0, time: '20:00', lastAlertDate: '' };
     let scriptUrl = localStorage.getItem(URL_STORAGE_KEY) || '';
+    let tempAvatarBase64 = '';
     let currentTxFilter = 'all';
+    let alarmInterval = null;
+    let audioCtx = null;
 
     const expenseCategories = ['Food & Drinks', 'Fuel & Transport', 'Friends & Outing', 'Bills & Recharge', 'Shopping', 'Personal / Other'];
     const incomeCategories = ['Salary', 'Freelance / Work', 'Business Sales', 'Allowance / Gift', 'Other Income'];
@@ -390,10 +544,218 @@
       'Other Income': 'from-lime-500 to-green-600'
     };
 
+    // PROFILE & LOGIN LOGIC
+    function initProfile() {
+      if (!userProfile || !userProfile.name) {
+        document.getElementById('loginScreen').classList.remove('hidden');
+      } else {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('headerUserName').textContent = userProfile.name;
+        if (userProfile.avatar) {
+          document.getElementById('headerAvatar').src = userProfile.avatar;
+        }
+      }
+    }
+
+    function handleAvatarUpload(event, previewId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          tempAvatarBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById(previewId).src = tempAvatarBase64;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function completeLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('loginNameInput').value.trim();
+      userProfile = {
+        name: name,
+        avatar: tempAvatarBase64 || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+      initProfile();
+    }
+
+    function openProfileModal() {
+      document.getElementById('editNameInput').value = userProfile?.name || '';
+      document.getElementById('editAvatarPreview').src = userProfile?.avatar || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+      tempAvatarBase64 = userProfile?.avatar || '';
+      document.getElementById('profileModal').classList.add('active');
+    }
+
+    function updateProfile(e) {
+      e.preventDefault();
+      userProfile.name = document.getElementById('editNameInput').value.trim();
+      if (tempAvatarBase64) userProfile.avatar = tempAvatarBase64;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+      initProfile();
+      closeModal('profileModal');
+    }
+
+    // TARGET & ALARM REMINDER LOGIC
+    function openTargetModal() {
+      document.getElementById('targetAmountInput').value = targetGoal.amount || '';
+      document.getElementById('targetTimeInput').value = targetGoal.time || '20:00';
+      document.getElementById('targetModal').classList.add('active');
+    }
+
+    function saveTargetSettings(e) {
+      e.preventDefault();
+      const amt = parseFloat(document.getElementById('targetAmountInput').value) || 0;
+      const time = document.getElementById('targetTimeInput').value || '20:00';
+      targetGoal = { amount: amt, time: time, lastAlertDate: '' };
+      localStorage.setItem(TARGET_KEY, JSON.stringify(targetGoal));
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+      }
+      closeModal('targetModal');
+      renderHome();
+    }
+
+    function playAlarmSound() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const playBeep = () => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+          if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        };
+        playBeep();
+        alarmInterval = setInterval(playBeep, 900);
+      } catch (e) {}
+    }
+
+    function stopAlarm() {
+      if (alarmInterval) clearInterval(alarmInterval);
+      if (audioCtx) {
+        audioCtx.close();
+        audioCtx = null;
+      }
+      document.getElementById('alarmPopup').classList.add('hidden');
+    }
+
+    function triggerAlarmCheck(isTest = false) {
+      // Only remind if user has set a target > 0
+      if (!targetGoal || targetGoal.amount <= 0) return;
+
+      const todayEarned = entries
+        .filter(e => e.type === 'income' && e.date === todayStr)
+        .reduce((sum, e) => sum + e.amount, 0);
+
+      if (todayEarned >= targetGoal.amount && !isTest) return;
+
+      const remaining = Math.max(0, targetGoal.amount - todayEarned);
+      const userName = userProfile?.name || 'Machaan';
+      const msg = todayEarned === 0
+        ? `Hey ${userName}! Today you haven't earned anything yet. Your target is ${formatCurrency(targetGoal.amount)}. Time to push!`
+        : `Hey ${userName}! Today you earned ${formatCurrency(todayEarned)}. You still need ${formatCurrency(remaining)} to reach your ${formatCurrency(targetGoal.amount)} target!`;
+
+      document.getElementById('alarmMessageText').textContent = msg;
+      document.getElementById('alarmPopup').classList.remove('hidden');
+      playAlarmSound();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Daily Budget Target Reminder', { body: msg, icon: 'logo.png' });
+      }
+    }
+
+    // Check every 30 seconds if scheduled alarm time reached
+    setInterval(() => {
+      if (!targetGoal || targetGoal.amount <= 0) return;
+      const now = new Date();
+      const currentHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      if (currentHM === targetGoal.time && targetGoal.lastAlertDate !== todayStr) {
+        targetGoal.lastAlertDate = todayStr;
+        localStorage.setItem(TARGET_KEY, JSON.stringify(targetGoal));
+        triggerAlarmCheck(false);
+      }
+    }, 30000);
+
+    // Download iPhone Calendar (.ics) Alarm Event
+    function downloadCalendarReminder() {
+      const amt = parseFloat(document.getElementById('targetAmountInput').value) || targetGoal.amount;
+      const time = document.getElementById('targetTimeInput').value || '20:00';
+      if (!amt || amt <= 0) {
+        alert('Please enter a Target Amount first!');
+        return;
+      }
+      const [hh, mm] = time.split(':');
+      const dateCompact = todayStr.replace(/-/g, '');
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        `SUMMARY:Daily Earning Target Reminder (Rs. ${amt})`,
+        `DESCRIPTION:Check Daily Budget Pro app to make sure you earned Rs. ${amt} today!`,
+        `DTSTART:${dateCompact}T${hh}${mm}00`,
+        `DTEND:${dateCompact}T${hh}${mm}00`,
+        'RRULE:FREQ=DAILY',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Daily Earning Target Reminder',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Daily_Earning_Reminder.ics';
+      a.click();
+    }
+
+    // EXCEL (.CSV) EXPORT FOR IPHONE EXCEL APP
+    function exportToExcelCSV() {
+      if (entries.length === 0) {
+        alert('No records to export yet!');
+        return;
+      }
+      let csv = 'Date,Type,Person / Source,Category,Amount (Rs),Note\n';
+      entries.forEach(item => {
+        const cleanPerson = `"${(item.person || '').replace(/"/g, '""')}"`;
+        const cleanCat = `"${(item.category || '').replace(/"/g, '""')}"`;
+        const cleanNote = `"${(item.note || '').replace(/"/g, '""')}"`;
+        csv += `${item.date},${item.type.toUpperCase()},${cleanPerson},${cleanCat},${item.amount},${cleanNote}\n`;
+      });
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Daily_Budget_Excel_${todayStr}.csv`;
+      a.click();
+    }
+
+    // CORE APP FUNCTIONS
     function setSyncStatus(text, colorClass) {
       const badge = document.getElementById('syncBadge');
       badge.textContent = text;
-      badge.className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${colorClass}`;
+      badge.className = `text-[10px] font-bold px-2 py-1 rounded-full ${colorClass}`;
     }
 
     function formatCurrency(num) {
@@ -405,7 +767,6 @@
       refreshAll();
     }
 
-    // Google Drive Sync Functions
     function saveScriptUrl() {
       const val = document.getElementById('scriptUrlInput').value.trim();
       if (!val.startsWith('https://script.google.com/')) {
@@ -414,7 +775,6 @@
       }
       scriptUrl = val;
       localStorage.setItem(URL_STORAGE_KEY, scriptUrl);
-      alert('Google Drive connected! Syncing now...');
       syncFromGoogleDrive();
     }
 
@@ -428,26 +788,32 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        setSyncStatus('Drive Synced', 'bg-emerald-100 text-emerald-700');
+        setSyncStatus('Synced', 'bg-emerald-100 text-emerald-700');
       } catch (err) {
-        setSyncStatus('Offline Saved', 'bg-slate-200 text-slate-700');
+        setSyncStatus('Offline', 'bg-slate-200 text-slate-700');
       }
     }
 
-    async function syncFromGoogleDrive() {
+    function syncFromGoogleDrive() {
       if (!scriptUrl) return;
       setSyncStatus('Loading...', 'bg-amber-100 text-amber-700');
-      try {
-        const res = await fetch(scriptUrl);
-        const cloudData = await res.json();
+      const callbackName = 'cb_' + Date.now();
+      window[callbackName] = function(cloudData) {
         if (Array.isArray(cloudData)) {
           entries = cloudData.reverse();
           saveToStorage();
-          setSyncStatus('Drive Synced', 'bg-emerald-100 text-emerald-700');
+          setSyncStatus('Synced', 'bg-emerald-100 text-emerald-700');
         }
-      } catch (err) {
-        setSyncStatus('Offline Mode', 'bg-slate-200 text-slate-700');
-      }
+        delete window[callbackName];
+        scriptTag.remove();
+      };
+      const scriptTag = document.createElement('script');
+      scriptTag.src = scriptUrl + '?callback=' + callbackName;
+      scriptTag.onerror = function() {
+        setSyncStatus('Offline', 'bg-slate-200 text-slate-700');
+        delete window[callbackName];
+      };
+      document.body.appendChild(scriptTag);
     }
 
     function switchTab(tabName) {
@@ -486,23 +852,23 @@
         title.textContent = 'Add New Income';
         personLabel.textContent = 'Received From (Source / Client)';
         document.getElementById('entryPerson').placeholder = 'e.g., Client, Salary, Shop';
-        saveBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2';
+        saveBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2';
       } else {
         title.textContent = 'Add New Expense';
         personLabel.textContent = 'Paid To (Person or Shop Name)';
         document.getElementById('entryPerson').placeholder = 'e.g., Ashkar, Cafe, Fuel Station';
-        saveBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2';
+        saveBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition mt-2';
       }
 
       document.getElementById('entryModal').classList.add('active');
     }
 
-    function closeModal() {
-      document.getElementById('entryModal').classList.remove('active');
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
     }
 
-    function closeModalOnBg(e) {
-      if (e.target.id === 'entryModal') closeModal();
+    function closeModalOnBg(e, id) {
+      if (e.target.id === id) closeModal(id);
     }
 
     function saveEntry(e) {
@@ -518,7 +884,7 @@
       };
       entries.unshift(newItem);
       saveToStorage();
-      closeModal();
+      closeModal('entryModal');
       pushToGoogleDrive({ action: 'add', item: newItem });
     }
 
@@ -532,7 +898,7 @@
 
     function createItemCard(item) {
       const isIncome = item.type === 'income';
-      const grad = categoryColors[item.category] || 'from-violet-500 to-indigo-600';
+      const grad = categoryColors[item.category] || 'from-blue-600 to-indigo-700';
       const initial = item.person.charAt(0).toUpperCase();
 
       return `
@@ -574,6 +940,24 @@
       document.getElementById('todayIncome').textContent = formatCurrency(todayIn);
       document.getElementById('todayExpense').textContent = formatCurrency(todayOut);
 
+      // Update Target Card
+      const titleEl = document.getElementById('targetDisplayTitle');
+      const boxEl = document.getElementById('targetProgressBox');
+      if (targetGoal && targetGoal.amount > 0) {
+        titleEl.textContent = `Target: ${formatCurrency(targetGoal.amount)} (Alarm: ${targetGoal.time})`;
+        boxEl.classList.remove('hidden');
+        const pct = Math.min(100, Math.round((todayIn / targetGoal.amount) * 100));
+        document.getElementById('targetProgressText').textContent = `Earned: ${formatCurrency(todayIn)} / ${formatCurrency(targetGoal.amount)}`;
+        document.getElementById('targetPercentText').textContent = `${pct}%`;
+        document.getElementById('targetProgressBar').style.width = `${pct}%`;
+        document.getElementById('targetStatusMsg').textContent = todayIn >= targetGoal.amount
+          ? '🎉 Daily Target Achieved!'
+          : `Need ${formatCurrency(targetGoal.amount - todayIn)} more today`;
+      } else {
+        titleEl.textContent = 'No Target Set (Reminder Off)';
+        boxEl.classList.add('hidden');
+      }
+
       const recentEl = document.getElementById('recentList');
       const recentItems = entries.slice(0, 6);
       recentEl.innerHTML = recentItems.length
@@ -586,7 +970,7 @@
       ['all', 'income', 'expense'].forEach(f => {
         const btn = document.getElementById('filter-' + f);
         btn.className = f === type
-          ? 'py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition'
+          ? 'py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition'
           : 'py-1.5 rounded-xl text-xs font-bold text-slate-600 transition';
       });
       renderTransactions();
@@ -614,11 +998,10 @@
     function renderPersonView() {
       const query = document.getElementById('personSearchInput').value.trim().toLowerCase();
       const expensesOnly = entries.filter(e => e.type === 'expense');
-
       const uniqueNames = [...new Set(expensesOnly.map(e => e.person))];
-      const chipsEl = document.getElementById('personChips');
-      chipsEl.innerHTML = uniqueNames.map(name => `
-        <button onclick="selectPersonChip('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-violet-200 text-violet-700 hover:bg-violet-600 hover:text-white transition">
+
+      document.getElementById('personChips').innerHTML = uniqueNames.map(name => `
+        <button onclick="selectPersonChip('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-blue-200 text-blue-700 hover:bg-blue-600 hover:text-white transition">
           ${name}
         </button>
       `).join('');
@@ -629,7 +1012,7 @@
       document.getElementById('personTotalAmount').textContent = formatCurrency(sum);
       document.getElementById('personTransactionList').innerHTML = matched.length
         ? matched.map(createItemCard).join('')
-        : `<p class="text-center text-xs text-slate-400 py-8">No expenses found for this name.</p>`;
+        : `<p class="text-center text-xs text-slate-400 py-8">No expenses found.</p>`;
     }
 
     function selectPersonChip(name) {
@@ -646,16 +1029,12 @@
       document.getElementById('totalSpentAll').textContent = formatCurrency(totalOut);
 
       const catTotals = {};
-      expenses.forEach(e => {
-        catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
-      });
-
-      const catEl = document.getElementById('categoryBars');
+      expenses.forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + e.amount; });
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
 
-      catEl.innerHTML = sortedCats.length ? sortedCats.map(([cat, amt]) => {
+      document.getElementById('categoryBars').innerHTML = sortedCats.length ? sortedCats.map(([cat, amt]) => {
         const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
-        const grad = categoryColors[cat] || 'from-violet-500 to-fuchsia-500';
+        const grad = categoryColors[cat] || 'from-blue-500 to-indigo-600';
         return `
           <div>
             <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
@@ -670,15 +1049,13 @@
       }).join('') : `<p class="text-xs text-slate-400">No expense data available.</p>`;
 
       const personTotals = {};
-      expenses.forEach(e => {
-        personTotals[e.person] = (personTotals[e.person] || 0) + e.amount;
-      });
-
+      expenses.forEach(e => { personTotals[e.person] = (personTotals[e.person] || 0) + e.amount; });
       const topPeople = Object.entries(personTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
       document.getElementById('topPeopleList').innerHTML = topPeople.length ? topPeople.map(([person, amt], idx) => `
         <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
           <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-full bg-violet-100 text-violet-700 text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
             <span class="text-xs font-bold text-slate-700">${person}</span>
           </div>
           <span class="text-xs font-extrabold text-rose-600">${formatCurrency(amt)}</span>
@@ -714,13 +1091,6 @@
       reader.readAsText(file);
     }
 
-    function resetAllData() {
-      if (confirm('Clear local records on this iPhone?')) {
-        entries = [];
-        saveToStorage();
-      }
-    }
-
     function refreshAll() {
       renderHome();
       renderTransactions();
@@ -728,10 +1098,11 @@
       renderAnalytics();
     }
 
-    // Init
+    // INIT
     document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
-      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+      weekday: 'short', month: 'short', day: 'numeric'
     });
+    initProfile();
     if (scriptUrl) {
       document.getElementById('scriptUrlInput').value = scriptUrl;
       syncFromGoogleDrive();
